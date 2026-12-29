@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Load Paperwork Desk: delivery paperwork to a draft invoice</title>
+<meta name="description" content="Live demo. AI reads a load's rate confirmation, bill of lading, proof of delivery and receipts, fixed rules decide hold or bill, and a person approves the invoice.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Load Paperwork Desk · live demo</p>
+    <h1>Delivery paperwork in.<br>Draft invoice out.</h1>
+    <p class="lede">Drop a load's rate confirmation, bill of lading, proof of delivery and receipts. AI reads every page live, fixed rules check the load, and a person approves the invoice before anything is sent.</p>
+    <p class="fine">Sample paperwork uses fictional companies and numbers. Uploaded files are read once and not stored.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="step" id="pick">
+    <h2><span class="num">1</span>Pick a sample load, or upload your own</h2>
+    <div class="cards" id="cards"></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" multiple accept="application/pdf,image/png,image/jpeg,image/webp" hidden>
+      <strong>Or drop your own paperwork here</strong>
+      <span>PDFs or phone photos, up to 6 files, 3 MB each</span>
+    </label>
+  </section>
+
+  <section class="step" id="docsStep" hidden>
+    <div class="steph">
+      <h2><span class="num">2</span>Documents for <span id="loadTitle">this load</span></h2>
+      <button class="primary" id="readBtn">Read documents with AI</button>
+    </div>
+    <ul class="docs" id="docs"></ul>
+  </section>
+
+  <section class="step" id="checkStep" hidden>
+    <h2><span class="num">3</span>Checks and outcome</h2>
+    <div class="grid2">
+      <div>
+        <h3>Rule checks</h3>
+        <ul class="checks" id="checks"></ul>
+        <p class="note">These are fixed rules, not AI judgment. The AI only reads the paper.</p>
+      </div>
+      <div id="outcome"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Demo build by Joel Osumah-Suleiman. In a real pilot the rules, documents and billing export are set up for each company and tested on its own past loads first.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

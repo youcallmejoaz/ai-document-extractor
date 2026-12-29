@@ -1,0 +1,12 @@
+{
+  "name": "load-paperwork-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Live demo: AI reads trucking paperwork, rules decide hold or bill, a person approves the invoice. Fictional sample data.",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "ai": "7.1.22",
+    "zod": "4.6.7"
+  }
+}
