@@ -71,3 +71,4 @@ button:focus-visible,.drop:focus-within{outline:3px solid var(--blue);outline-of
 .foot{padding:30px 24px 40px;color:var(--soft);font-size:14px}
 .err-box{background:var(--redbg);color:var(--red);border-radius:8px;padding:10px 12px;margin-top:10px}
 @media(max-width:900px){.cards{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.raw{border-top:1px solid var(--line);padding:6px 14px;font-size:14px;color:var(--soft)}.raw summary{cursor:pointer}.raw pre{white-space:pre-wrap;font-size:12px;margin:6px 0 4px;color:var(--ink)}

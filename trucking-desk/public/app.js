@@ -72,7 +72,7 @@ function renderDocs() {
     const grid = f ? `<dl class="fields">${LABELS.filter(([k]) => f[k] !== null && f[k] !== undefined && f[k] !== '').map(([k, l, fmt]) =>
       `<div class="${(f.unclear_fields || []).includes(k) ? 'unclear' : ''}"><dt>${l}</dt><dd>${esc(fmt ? fmt(f[k]) : f[k])}</dd></div>`).join('')}</dl>` : '';
     return `<li class="doc" id="doc${i}"><div class="top"><div class="name">${esc(d.name)}<small>${(d.file.size / 1024).toFixed(0)} KB · ${d.file.type.includes('pdf') ? 'PDF' : 'Photo'}</small></div>
-      ${t ? `<span class="badge ${t[1]}">${t[0]}</span>` : ''}<a href="${d.url}" target="_blank" rel="noopener">View</a><span class="state ${d.status === 'error' ? 'err' : ''}">${state}</span></div>${grid}</li>`;
+      ${t ? `<span class="badge ${t[1]}">${t[0]}</span>` : ''}<a href="${d.url}" target="_blank" rel="noopener">View</a><span class="state ${d.status === 'error' ? 'err' : ''}">${state}</span></div>${grid}${f ? `<details class="raw"><summary>What the AI returned</summary><pre>${esc(JSON.stringify(f, null, 1))}</pre></details>` : ''}</li>`;
   }).join('');
   $('readBtn').disabled = !S.docs.some((d) => d.status === 'queued' || d.status === 'error');
 }
