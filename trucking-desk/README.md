@@ -12,4 +12,4 @@ Sample paperwork in `public/samples` uses fictional companies and numbers (`node
 ## Safeguards
 - Files are read in memory and never stored.
 - 3 MB per file, 40 documents per visitor per hour, a daily cap per instance, and an AI Gateway spend budget on the project.
-- Model: `google/gemini-2.5-flash` (set `EXTRACT_MODEL` to change it). On Vercel the gateway authenticates with the project's OIDC token, so no API key is stored.
+- Model: `google/gemini-3.5-flash-lite` (set `EXTRACT_MODEL` to change it). On Vercel the gateway authenticates with the project's OIDC token, so no API key is stored.

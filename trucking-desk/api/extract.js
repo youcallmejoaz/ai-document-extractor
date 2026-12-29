@@ -5,7 +5,7 @@ import { generateObject } from 'ai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
 
-const MODEL = process.env.EXTRACT_MODEL || 'google/gemini-2.5-flash';
+const MODEL = process.env.EXTRACT_MODEL || 'google/gemini-3.5-flash-lite';
 // Uses a Google AI Studio key when one is set; otherwise Vercel AI Gateway (no key needed on Vercel).
 const google = process.env.GEMINI_API_KEY ? createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
 const model = () => (google ? google(MODEL.replace(/^google\//, '')) : MODEL);
