@@ -2,9 +2,14 @@
 // Reads one trucking document with an AI model on Vercel AI Gateway and returns structured fields.
 // Nothing is stored: the file lives only in memory for this request.
 import { generateObject } from 'ai';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { z } from 'zod';
 
 const MODEL = process.env.EXTRACT_MODEL || 'google/gemini-2.5-flash';
+// Uses a Google AI Studio key when one is set; otherwise Vercel AI Gateway (no key needed on Vercel).
+const google = process.env.GEMINI_API_KEY ? createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY }) : null;
+const model = () => (google ? google(MODEL.replace(/^google\//, '')) : MODEL);
+globalThis.AI_SDK_LOG_WARNINGS = false;
 const MAX_BYTES = 3 * 1024 * 1024;          // 3 MB per document
 const PER_IP_PER_HOUR = 40;                 // documents per visitor per hour
 const DAILY_CAP = Number(process.env.DAILY_CAP || 600); // documents per instance per day
@@ -78,7 +83,7 @@ export default async function handler(req, res) {
   const started = Date.now();
   try {
     const { object, usage } = await generateObject({
-      model: MODEL,
+      model: model(),
       schema: Schema,
       temperature: 0,
       messages: [{ role: 'user', content: [
@@ -90,7 +95,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ filename, fields: object, model: MODEL, ms: Date.now() - started, tokens: usage?.totalTokens ?? null });
   } catch (err) {
     console.error('extract failed', err?.message);
-    const msg = /budget|credit|quota|insufficient/i.test(err?.message || '')
+    const msg = /budget|credit|quota|insufficient|card|exhausted|429/i.test(err?.message || '')
       ? 'The demo has used its AI allowance for now. Please try again later.'
       : 'The AI could not read this document. Please try another file.';
     return res.status(502).json({ error: msg });

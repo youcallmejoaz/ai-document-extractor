@@ -168,6 +168,11 @@ function message(h, R) {
 }
 
 function evaluate() {
+  if (!S.docs.some((d) => d.status === 'done')) {
+    $('checkStep').hidden = false; $('checks').innerHTML = '';
+    alertBox(S.docs.find((d) => d.error)?.error || 'No document could be read.');
+    return;
+  }
   const R = rules();
   $('checkStep').hidden = false;
   $('checks').innerHTML = R.checks.map((c) => `<li class="${c.state}"><b>${c.state === 'ok' ? 'Pass' : c.state === 'hold' ? 'Hold' : 'Note'}</b>${esc(c.label)}<small>${esc(c.detail)}</small></li>`).join('');
