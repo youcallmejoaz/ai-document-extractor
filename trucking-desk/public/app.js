@@ -69,7 +69,8 @@ function renderDocs() {
   $('docs').innerHTML = S.docs.map((d, i) => {
     const f = d.fields; const t = f ? TYPE[f.doc_type] || TYPE.other : null;
     const state = d.status === 'reading' ? '<span class="spin"></span>Reading with AI' : d.status === 'done' ? `Read in ${(d.ms / 1000).toFixed(1)} s` : d.status === 'error' ? esc(d.error) : 'Waiting';
-    const grid = f ? `<dl class="fields">${LABELS.filter(([k]) => f[k] !== null && f[k] !== undefined && f[k] !== '').map(([k, l, fmt]) =>
+    const PODONLY = ['receiver_signature_present', 'receiver_name', 'time_in', 'time_out', 'pieces_received'];
+    const grid = f ? `<dl class="fields">${LABELS.filter(([k]) => f[k] !== null && f[k] !== undefined && f[k] !== '' && (!PODONLY.includes(k) || ['proof_of_delivery', 'lumper_receipt'].includes(f.doc_type))).map(([k, l, fmt]) =>
       `<div class="${(f.unclear_fields || []).includes(k) ? 'unclear' : ''}"><dt>${l}</dt><dd>${esc(fmt ? fmt(f[k]) : f[k])}</dd></div>`).join('')}</dl>` : '';
     return `<li class="doc" id="doc${i}"><div class="top"><div class="name">${esc(d.name)}<small>${(d.file.size / 1024).toFixed(0)} KB · ${d.file.type.includes('pdf') ? 'PDF' : 'Photo'}</small></div>
       ${t ? `<span class="badge ${t[1]}">${t[0]}</span>` : ''}<a href="${d.url}" target="_blank" rel="noopener">View</a><span class="state ${d.status === 'error' ? 'err' : ''}">${state}</span></div>${grid}${f ? `<details class="raw"><summary>What the AI returned</summary><pre>${esc(JSON.stringify(f, null, 1))}</pre></details>` : ''}</li>`;
@@ -130,6 +131,10 @@ function rules() {
   }
 
   if (rc?.linehaul_rate) lines.push(['Linehaul', rc.linehaul_rate]);
+  const sh = bol?.pieces_shipped, gt = pod?.pieces_received;
+  if (S.person.shortage && /pro rata/.test(S.person.shortage.decision) && rc?.linehaul_rate && sh && gt != null && gt < sh) {
+    lines.push([`Shortage deduction, ${sh - gt} of ${sh} pallets`, -Math.round((rc.linehaul_rate * (sh - gt) / sh) * 100) / 100]);
+  }
 
   // Detention: only when the rate confirmation allows it and the POD has in and out times.
   if (rc?.detention_rate_per_hour && pod?.time_in && pod?.time_out) {
@@ -190,7 +195,7 @@ function evaluate() {
     $('addLater')?.addEventListener('click', async () => { const f = await fetchFile(S.sample.later); addDoc(f); renderDocs(); const d = S.docs[S.docs.length - 1]; out.innerHTML = '<p class="meta"><span class="spin"></span>Reading the new receipt with AI</p>'; await readOne(d); evaluate(); });
     $('more')?.addEventListener('change', async (e) => { [...e.target.files].slice(0, 3).forEach(addDoc); renderDocs(); await Promise.all(S.docs.filter((d) => d.status === 'queued').map(readOne)); evaluate(); });
     $('person')?.addEventListener('click', () => {
-      $('pform').innerHTML = `<div class="form"><label>Broker decision<select id="dec"><option>Broker approved full linehaul in writing</option><option>Shortage claim deducted from the invoice</option></select></label>
+      $('pform').innerHTML = `<div class="form"><label>Broker decision<select id="dec"><option>Broker approved full linehaul in writing</option><option>Broker approved linehaul less the short pallets, pro rata</option></select></label>
         <label>Recorded by<input id="by" value="Dana, billing"></label><button class="primary" id="save">Save and re-check</button></div>`;
       $('save').onclick = () => { S.person.shortage = { decision: $('dec').value, by: $('by').value || 'billing' }; evaluate(); };
     });
